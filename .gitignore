@@ -1,0 +1,48 @@
+# ── Служебные папки MultiTool ─────────────────────────────
+.gigatool/
+.multitool/
+.office-verify/
+
+# ── Зависимости и сборка ──────────────────────────────────
+node_modules/
+dist/
+build/
+.cache/
+
+# ── Логи и временные файлы ────────────────────────────────
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.tmp
+*.temp
+*.bak
+*.orig
+*.swp
+*~
+
+# ── Окружение и секреты ───────────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ── Редакторы и IDE ───────────────────────────────────────
+.vscode/
+.idea/
+*.iml
+*.sublime-*
+.history/
+
+# ── Операционные системы ──────────────────────────────────
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
