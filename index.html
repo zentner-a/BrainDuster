@@ -756,6 +756,65 @@
     color: var(--muted);
   }
 
+  .settings-sep {
+    height: 1px;
+    margin: 20px 0 16px;
+    background: var(--line);
+  }
+  .data-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .data-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 46px;
+    padding: 8px 12px;
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease;
+  }
+  .data-btn svg { flex: none; width: 18px; height: 18px; color: var(--violet-muted); }
+  .data-btn:hover { border-color: var(--line-hover); background: var(--tile); }
+  .data-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(var(--violet-2-rgb), .4); }
+
+  .import-preview {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--violet-soft);
+    border: 1.5px dashed var(--violet-2);
+    animation: rise .25s ease both;
+  }
+  .import-text {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: var(--ink-soft);
+    overflow-wrap: anywhere;
+  }
+  .import-actions { margin-top: 12px; }
+  .import-actions .modal-btn { height: 40px; padding: 0 14px; font-size: 14px; }
+
+  .settings-status {
+    margin: 12px 2px 0;
+    font-size: 13.5px;
+    line-height: 1.45;
+    color: var(--ink-soft);
+    overflow-wrap: anywhere;
+  }
+  .settings-status.is-error { color: #b44545; }
+
   .board-main {
     flex: 1;
     display: flex;
@@ -1582,6 +1641,31 @@
       </div>
 
       <p class="settings-hint">Тема применяется сразу и запоминается на этом устройстве.</p>
+
+      <div class="settings-sep"></div>
+
+      <p class="settings-lead" id="dataGroupLabel">Данные</p>
+      <div class="data-actions" role="group" aria-labelledby="dataGroupLabel">
+        <button type="button" class="data-btn" id="exportAll">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>
+          <span>Выгрузить мысли</span>
+        </button>
+        <button type="button" class="data-btn" id="importPick">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M4 20h16"/></svg>
+          <span>Загрузить мысли</span>
+        </button>
+        <input type="file" id="importFile" accept="application/json,.json" aria-label="Выбрать JSON-файл для загрузки" hidden>
+      </div>
+      <p class="settings-hint">«Выгрузить» сохраняет один JSON-файл со всем: профиль, аватар, тема, полки и записки. «Загрузить» вернёт всё из такого файла, заменив текущие данные после подтверждения.</p>
+
+      <div class="import-preview" id="importPreview" hidden>
+        <p class="import-text" id="importText"></p>
+        <div class="modal-actions import-actions">
+          <button type="button" class="modal-btn" id="importCancel">Отмена</button>
+          <button type="button" class="modal-btn modal-btn-primary" id="importApply">Применить</button>
+        </div>
+      </div>
+      <p class="settings-status" id="settingsStatus" role="status" aria-live="polite" hidden></p>
 
       <div class="modal-actions">
         <button type="button" class="modal-btn modal-btn-primary" id="settingsDone">Готово</button>
@@ -3003,9 +3087,9 @@
 
   var THEME_KEY = "brainduster.theme.v1";
   var THEME_META = {
-    lavender: { color: "#f8f6f2" },
-    sage: { color: "#f4f7f3" },
-    sea: { color: "#f3f7fa" }
+    lavender: { color: "#f8f6f2", title: "Лаванда" },
+    sage: { color: "#f4f7f3", title: "Шалфей" },
+    sea: { color: "#f3f7fa", title: "Море" }
   };
   var settingsModal = $("#settingsModal");
   var themeOptions = $("#themeOptions");
@@ -3043,6 +3127,8 @@
     if (settingsOpen) return;
     settingsOpen = true;
     syncThemeOptions();
+    clearImportPreview();
+    setSettingsStatus("");
     settingsModal.hidden = false;
     document.body.classList.add("modal-open");
     settingsModal.classList.remove("is-open");
@@ -3057,6 +3143,8 @@
   function closeSettingsModal(refocus) {
     if (!settingsOpen) return;
     settingsOpen = false;
+    clearImportPreview();
+    setSettingsStatus("");
     settingsModal.hidden = true;
     settingsModal.classList.remove("is-open");
     document.body.classList.remove("modal-open");
@@ -3115,6 +3203,247 @@
   });
 
   applyTheme(currentTheme(), false);
+
+  /* ---------- экспорт и импорт данных ---------- */
+
+  var exportAllBtn = $("#exportAll");
+  var importPick = $("#importPick");
+  var importFile = $("#importFile");
+  var importPreview = $("#importPreview");
+  var importText = $("#importText");
+  var importApply = $("#importApply");
+  var importCancel = $("#importCancel");
+  var settingsStatus = $("#settingsStatus");
+  var pendingImport = null;
+
+  function setSettingsStatus(message, isError) {
+    settingsStatus.textContent = message || "";
+    settingsStatus.hidden = !message;
+    settingsStatus.classList.toggle("is-error", !!isError);
+  }
+
+  function clearImportPreview() {
+    pendingImport = null;
+    if (importPreview) importPreview.hidden = true;
+    if (importText) importText.textContent = "";
+    if (importFile) importFile.value = "";
+  }
+
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+
+  function dateStamp() {
+    var d = new Date();
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+
+  function buildShelvesExport() {
+    return shelves.map(function (shelf) {
+      return {
+        name: shelf.name,
+        notes: shelf.notes.map(function (note) { return { text: note.text }; })
+      };
+    });
+  }
+
+  function downloadJson(filename, data) {
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function exportAll() {
+    var data = {
+      app: "BrainDuster",
+      format: "brainduster.export",
+      version: 1,
+      kind: "profile",
+      exportedAt: new Date().toISOString(),
+      theme: currentTheme(),
+      shelves: buildShelvesExport()
+    };
+    if (currentProfile) {
+      data.profile = { name: currentProfile.name, age: currentProfile.age };
+      if (currentProfile.avatar) data.profile.avatar = currentProfile.avatar;
+    }
+    downloadJson("brainduster-" + dateStamp() + ".json", data);
+
+    var totalNotes = 0;
+    for (var i = 0; i < shelves.length; i++) totalNotes += shelves[i].notes.length;
+    setSettingsStatus(
+      "Файл сохранён: " +
+        (currentProfile ? "профиль «" + currentProfile.name + "», " : "") +
+        "полок: " + shelves.length + ", записок: " + totalNotes + "."
+    );
+  }
+
+  function parseImport(raw) {
+    var data;
+    try { data = JSON.parse(raw); } catch (e) {
+      return { error: "Не удалось прочитать JSON — проверьте, что файл не повреждён." };
+    }
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+      return { error: "Файл не похож на экспорт BrainDuster." };
+    }
+
+    var hasShelves = Array.isArray(data.shelves);
+    var rawProfile = data.profile && typeof data.profile === "object" ? data.profile : null;
+    var parsedProfile = null;
+
+    if (rawProfile) {
+      var pName = typeof rawProfile.name === "string" ? rawProfile.name.replace(/\s+/g, " ").trim().slice(0, 40) : "";
+      var pAge = Number(rawProfile.age);
+      if (!pName || !Number.isInteger(pAge) || pAge < 1 || pAge > 120) {
+        return { error: "В файле некорректные данные профиля: проверьте имя и возраст." };
+      }
+      var pAvatar = typeof rawProfile.avatar === "string" && rawProfile.avatar.indexOf("data:image/") === 0 ? rawProfile.avatar : null;
+      parsedProfile = { name: pName, age: pAge, avatar: pAvatar };
+    }
+
+    if (!hasShelves && !parsedProfile) {
+      return { error: "В файле нет ни мыслей, ни данных профиля." };
+    }
+
+    var parsedShelves = [];
+    if (hasShelves) {
+      for (var i = 0; i < data.shelves.length; i++) {
+        var s = data.shelves[i];
+        if (!s || typeof s !== "object") continue;
+        var sName = typeof s.name === "string" ? s.name.replace(/\s+/g, " ").trim().slice(0, 60) : "";
+        if (!sName) sName = "Полка";
+        var shelfNotes = [];
+        if (Array.isArray(s.notes)) {
+          for (var j = 0; j < s.notes.length; j++) {
+            var n = s.notes[j];
+            var text = n && typeof n === "object" && typeof n.text === "string"
+              ? n.text.replace(/[ \t]+\n/g, "\n").trim().slice(0, 400)
+              : "";
+            if (text) shelfNotes.push({ id: uid("n_"), text: text });
+          }
+        }
+        parsedShelves.push({ id: uid("s_"), name: sName, notes: shelfNotes });
+      }
+      if (data.shelves.length && !parsedShelves.length) {
+        return { error: "Не удалось разобрать ни одной полки в файле." };
+      }
+    }
+
+    var parsedTheme = (data.theme === "lavender" || data.theme === "sage" || data.theme === "sea") ? data.theme : null;
+
+    var parts = [];
+    if (parsedProfile) {
+      parts.push("профиль «" + parsedProfile.name + "», " + parsedProfile.age + " " + pluralAge(parsedProfile.age));
+    }
+    if (hasShelves) {
+      var totalNotes = 0;
+      for (var k = 0; k < parsedShelves.length; k++) totalNotes += parsedShelves[k].notes.length;
+      parts.push("полок: " + parsedShelves.length + ", записок: " + totalNotes);
+    }
+    if (parsedTheme) parts.push("тема: " + THEME_META[parsedTheme].title);
+
+    return {
+      pending: {
+        profile: parsedProfile,
+        theme: parsedTheme,
+        shelves: hasShelves ? parsedShelves : null,
+        summary: parts.join(" · ")
+      }
+    };
+  }
+
+  function syncBoardContent() {
+    shelvesView.classList.remove("reveal");
+    composerShelfId = null;
+    editingShelfId = null;
+    editingNoteId = null;
+    if (shelves.length) {
+      intro.hidden = true;
+      intro.classList.remove("is-leaving");
+      shelvesView.hidden = false;
+      renderShelves();
+    } else {
+      shelvesView.hidden = true;
+      shelvesEl.innerHTML = "";
+      intro.hidden = false;
+      intro.classList.remove("is-leaving");
+      firstThought.value = "";
+      clearError(firstThought, firstError);
+    }
+  }
+
+  function applyPendingImport() {
+    if (!pendingImport) return;
+    var imp = pendingImport;
+    clearImportPreview();
+
+    if (imp.profile) {
+      currentProfile = imp.profile;
+      var stored = { name: currentProfile.name, age: currentProfile.age };
+      if (currentProfile.avatar) stored.avatar = currentProfile.avatar;
+      saveProfile(stored);
+      applyProfileHeader();
+    }
+    if (imp.shelves) {
+      shelves = imp.shelves;
+      saveShelves();
+      syncBoardContent();
+    }
+    if (imp.theme) applyTheme(imp.theme, true);
+
+    setSettingsStatus("Импорт выполнен: " + imp.summary + ".");
+  }
+
+  exportAllBtn.addEventListener("click", exportAll);
+
+  importPick.addEventListener("click", function () { importFile.click(); });
+
+  importFile.addEventListener("change", function () {
+    var file = importFile.files && importFile.files[0];
+    if (!file) return;
+    setSettingsStatus("");
+    clearImportPreview();
+
+    if (file.size > 6 * 1024 * 1024) {
+      setSettingsStatus("Файл слишком большой — выберите JSON до 6 МБ.", true);
+      importFile.value = "";
+      return;
+    }
+
+    var reader = new FileReader();
+    reader.onload = function () {
+      var result = parseImport(String(reader.result));
+      importFile.value = "";
+      if (result.error) {
+        pendingImport = null;
+        importPreview.hidden = true;
+        setSettingsStatus(result.error, true);
+        return;
+      }
+      pendingImport = result.pending;
+      importText.textContent = "Файл содержит: " + pendingImport.summary + ". Импорт заменит текущие данные.";
+      importPreview.hidden = false;
+      setSettingsStatus("");
+      try { importApply.focus({ preventScroll: true }); } catch (e) { importApply.focus(); }
+    };
+    reader.onerror = function () {
+      importFile.value = "";
+      setSettingsStatus("Не удалось прочитать файл.", true);
+    };
+    reader.readAsText(file);
+  });
+
+  importApply.addEventListener("click", applyPendingImport);
+
+  importCancel.addEventListener("click", function () {
+    clearImportPreview();
+    setSettingsStatus("");
+    try { importPick.focus({ preventScroll: true }); } catch (e) { importPick.focus(); }
+  });
 
   /* ---------- выход из профиля ---------- */
 
