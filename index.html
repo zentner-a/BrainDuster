@@ -1439,6 +1439,422 @@
   }
   .add-shelf .plus svg { width: 20px; height: 20px; }
 
+  /* ---- Поиск, метки, закрепление, корзина ---- */
+  .topbar-right {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    max-width: 100%;
+  }
+
+  .search { position: relative; display: flex; align-items: center; }
+  .search input {
+    width: 230px;
+    height: 48px;
+    padding: 0 38px 0 40px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    font-family: inherit;
+    font-size: 14.5px;
+    color: var(--ink);
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: border-color .18s ease, box-shadow .18s ease, width .2s ease;
+  }
+  .search input::placeholder { color: var(--muted-2); }
+  .search input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+  .search input:focus {
+    border-color: var(--violet-2);
+    box-shadow: 0 0 0 3px rgba(var(--violet-2-rgb), .22);
+  }
+  .search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 17px;
+    height: 17px;
+    color: var(--muted-2);
+    pointer-events: none;
+  }
+  .search-clear {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .search-clear svg { width: 14px; height: 14px; }
+  .search-clear:hover { background: var(--tile); color: var(--ink); }
+  .search-clear:focus-visible { outline: 2px solid rgba(var(--violet-rgb), .45); outline-offset: 1px; }
+
+  .trash-open {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--muted);
+    cursor: pointer;
+    box-shadow: 0 10px 24px -16px rgba(var(--shadow-rgb), .3);
+    transition: color .18s ease, border-color .18s ease, background-color .18s ease;
+  }
+  .trash-open svg { width: 18px; height: 18px; }
+  .trash-open:hover { color: #b44545; border-color: var(--line-hover); background: var(--white); }
+  .trash-open:focus-visible { outline: 2px solid rgba(var(--violet-rgb), .5); outline-offset: 2px; }
+  .trash-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--violet);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  /* метки */
+  [data-tag="anxiety"] { --tag-bg: #f8d3cb; --tag-ink: #8a3f34; --tag-dot: #d98d80; }
+  [data-tag="idea"] { --tag-bg: #fbe8ad; --tag-ink: #7a5b12; --tag-dot: #d9b24a; }
+  [data-tag="decision"] { --tag-bg: #cfe9d9; --tag-ink: #2f6b4c; --tag-dot: #6fae8c; }
+  [data-tag="joy"] { --tag-bg: #f9d6e4; --tag-ink: #8a3a63; --tag-dot: #d98bb0; }
+  [data-tag="question"] { --tag-bg: #d3e4f5; --tag-ink: #2f5d80; --tag-dot: #7ba6cc; }
+
+  .board-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 18px;
+  }
+  .filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-soft);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+  }
+  .filter-chip:hover { border-color: var(--line-hover); background: var(--tile); }
+  .filter-chip:focus-visible { outline: 2px solid rgba(var(--violet-rgb), .45); outline-offset: 2px; }
+  .filter-chip[data-tag]:not([data-tag=""])::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--tag-dot, var(--muted-2));
+  }
+  .filter-chip.is-active[data-tag=""] {
+    background: var(--violet);
+    border-color: var(--violet);
+    color: #fff;
+  }
+  .filter-chip.is-active[data-tag]:not([data-tag=""]) {
+    background: var(--tag-bg);
+    border-color: var(--tag-ink);
+    color: var(--tag-ink);
+  }
+  .filters-info {
+    margin: -6px 2px 16px;
+    font-size: 13.5px;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+
+  .search-empty {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 48px 20px;
+    text-align: center;
+    border: 1.5px dashed var(--line-hover);
+    border-radius: 22px;
+    background: rgba(255, 255, 255, .35);
+  }
+  .search-empty-title { margin: 0; font-size: 18px; font-weight: 650; color: var(--ink); }
+  .search-empty-text { margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
+  .filters-reset {
+    margin-top: 8px;
+    height: 40px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--violet);
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color .18s ease;
+  }
+  .filters-reset:hover { background: var(--violet-dark); }
+  .filters-reset:focus-visible { outline: 2px solid rgba(var(--violet-rgb), .45); outline-offset: 2px; }
+
+  /* карточка: обёртка, звёздочка, текст, подвал */
+  .note-item { position: relative; }
+
+  .note-pin {
+    position: absolute;
+    top: -10px;
+    right: -8px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--line-hover);
+    background: var(--surface);
+    color: var(--muted-2);
+    cursor: pointer;
+    box-shadow: 0 5px 10px -5px rgba(var(--shadow-rgb), .35);
+    opacity: 0;
+    transform: scale(.85);
+    transition: opacity .18s ease, transform .18s ease, color .18s ease, background-color .18s ease, border-color .18s ease;
+  }
+  .note-pin svg { width: 14px; height: 14px; }
+  .note-item:hover .note-pin,
+  .note-item:focus-within .note-pin,
+  .note-pin.is-pinned { opacity: 1; transform: scale(1); }
+  .note-pin:hover {
+    color: #d99a2b;
+    border-color: #ecd08f;
+    background: #fff9ea;
+  }
+  .note-pin.is-pinned {
+    color: #d99a2b;
+    border-color: #ecd08f;
+    background: #fff6dd;
+  }
+  .note-pin:focus-visible { outline: 2px solid rgba(var(--violet-rgb), .5); outline-offset: 2px; }
+
+  .note-text { display: block; }
+  .note-hit {
+    background: #ffe27a;
+    color: inherit;
+    border-radius: 3px;
+    padding: 0 1px;
+  }
+  .note-foot {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    margin-top: 12px;
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: rgba(59, 53, 32, .62);
+  }
+  .note-date { white-space: nowrap; }
+  .note-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--tag-bg, #eee);
+    color: var(--tag-ink, #555);
+    font-size: 11.5px;
+    font-weight: 650;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  .note-tag::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--tag-dot, #999);
+  }
+
+  .tag-picker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .tag-picker-label {
+    margin-right: 2px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #857b57;
+  }
+  .tag-chip {
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(90, 75, 25, .18);
+    background: rgba(255, 255, 255, .45);
+    color: #5c5333;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+  }
+  .tag-chip:hover { background: rgba(255, 255, 255, .78); }
+  .tag-chip:focus-visible { outline: 2px solid rgba(var(--violet-rgb), .45); outline-offset: 1px; }
+  .tag-chip[aria-pressed="true"] {
+    background: var(--tag-bg);
+    border-color: var(--tag-ink);
+    color: var(--tag-ink);
+  }
+
+  /* тост отмены */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    max-width: calc(100vw - 28px);
+    padding: 12px 14px 12px 18px;
+    border-radius: 16px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 14.5px;
+    line-height: 1.35;
+    box-shadow: 0 20px 40px -18px rgba(0, 0, 0, .5);
+    transform: translateX(-50%);
+  }
+  .toast.is-open { animation: toastIn .28s cubic-bezier(.22, 1, .36, 1) backwards; }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translate(-50%, 12px) scale(.96); }
+    to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  }
+  .toast-action {
+    flex: none;
+    height: 34px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .16);
+    color: inherit;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background-color .15s ease;
+  }
+  .toast-action:hover { background: rgba(255, 255, 255, .26); }
+  .toast-action:focus-visible { outline: 2px solid rgba(255, 255, 255, .6); outline-offset: 2px; }
+
+  /* корзина */
+  .modal-card-wide { width: min(540px, 100%); }
+  .trash-hint { margin: -6px 2px 14px; }
+  .trash-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 46vh;
+    overflow-y: auto;
+    padding: 2px;
+  }
+  .trash-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+    animation: rise .22s ease both;
+  }
+  .trash-text {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.45;
+    color: var(--ink);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .trash-meta {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+  .trash-item-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .btn-small {
+    height: 34px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color .18s ease, box-shadow .18s ease;
+  }
+  .btn-restore { background: var(--violet-soft); color: var(--violet); }
+  .btn-restore:hover { background: var(--violet-soft-hover); }
+  .btn-forget { background: transparent; color: #b44545; }
+  .btn-forget:hover { background: #fdeceb; }
+  .btn-forget.is-confirm { background: #fde8e6; box-shadow: inset 0 0 0 1.5px #e3a6a6; }
+  .btn-small:focus-visible { outline: 2px solid rgba(var(--violet-rgb), .45); outline-offset: 2px; }
+  .trash-empty {
+    margin: 8px 2px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .modal-btn-danger { background: #fde8e6; color: #a63a3a; }
+  .modal-btn-danger:hover { background: #fbdad7; }
+  .modal-btn-danger.is-confirm { box-shadow: inset 0 0 0 1.5px #e3a6a6; }
+  .trash-actions { justify-content: flex-end; margin-top: 16px; }
+
+  @media (hover: none) {
+    .note-pin { opacity: 1; transform: none; }
+  }
+
+  @media (max-width: 720px) {
+    .topbar-right { width: 100%; justify-content: flex-start; }
+    .search { flex: 1 1 180px; }
+    .search input { width: 100%; }
+  }
+
   @media (max-width: 520px) {
     .onboarding { padding: 14px; align-items: start; }
     .card { margin: auto 0; padding: 32px 22px 28px; border-radius: 30px; }
@@ -1508,6 +1924,20 @@
         <p class="hello" id="greeting">Здравствуйте!</p>
         <h1 id="boardTitle" tabindex="-1">Сложи все свои мысли <span class="accent">по полкам</span> — буквально!</h1>
       </div>
+      <div class="topbar-right">
+        <div class="search" id="searchBox" hidden>
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="searchInput" type="search" placeholder="Поиск по запискам" aria-label="Поиск по запискам" autocomplete="off" maxlength="100">
+          <button type="button" class="search-clear" id="searchClear" aria-label="Очистить поиск" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+
+        <button type="button" class="trash-open" id="trashBtn" aria-label="Корзина" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>
+          <span class="trash-badge" id="trashCount" aria-hidden="true">0</span>
+        </button>
+
       <div class="profile" id="profile">
         <button type="button" class="who" id="profileBtn" aria-label="Ваш профиль" aria-haspopup="menu" aria-expanded="false" aria-controls="profileMenu">
           <span class="avatar" id="avatar" aria-hidden="true">А</span>
@@ -1531,6 +1961,7 @@
           </button>
         </div>
       </div>
+      </div>
     </header>
 
     <div class="board-main">
@@ -1553,6 +1984,15 @@
       </section>
 
       <section class="shelves-view" id="shelvesView" aria-label="Полки с записками" hidden>
+        <div class="board-filters" id="tagFilters" role="group" aria-label="Фильтр по меткам">
+          <button type="button" class="filter-chip is-active" data-tag="" aria-pressed="true">Все</button>
+          <button type="button" class="filter-chip" data-tag="anxiety" aria-pressed="false">Тревога</button>
+          <button type="button" class="filter-chip" data-tag="idea" aria-pressed="false">Идея</button>
+          <button type="button" class="filter-chip" data-tag="decision" aria-pressed="false">Решение</button>
+          <button type="button" class="filter-chip" data-tag="joy" aria-pressed="false">Радость</button>
+          <button type="button" class="filter-chip" data-tag="question" aria-pressed="false">Вопрос</button>
+        </div>
+        <p class="filters-info" id="filtersInfo" role="status" aria-live="polite" hidden></p>
         <div class="shelves" id="shelves"></div>
       </section>
     </div>
@@ -1673,6 +2113,29 @@
     </section>
   </div>
 
+  <div class="modal" id="trashModal" hidden>
+    <div class="modal-backdrop" data-close="true"></div>
+    <section class="modal-card modal-card-wide" role="dialog" aria-modal="true" aria-labelledby="trashModalTitle">
+      <header class="modal-head">
+        <h2 id="trashModalTitle">Корзина</h2>
+        <button type="button" class="modal-close" id="trashModalClose" aria-label="Закрыть">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </header>
+      <p class="settings-hint trash-hint">Здесь хранятся удалённые записки. Верните их на полки или удалите навсегда.</p>
+      <div class="trash-list" id="trashList"></div>
+      <p class="trash-empty" id="trashEmpty" hidden>Корзина пуста. Когда вы удалите записку, она появится здесь — её можно будет вернуть.</p>
+      <div class="modal-actions trash-actions" id="trashFooter" hidden>
+        <button type="button" class="modal-btn modal-btn-danger" id="trashClear">Очистить корзину</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span class="toast-text" id="toastText"></span>
+    <button type="button" class="toast-action" id="toastAction" hidden>Отменить</button>
+  </div>
+
 <script>
 (function () {
   "use strict";
@@ -1692,6 +2155,15 @@
   var PENCIL_PATH = "M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z";
   var PLUS_PATH = "M12 5v14M5 12h14";
   var TRASH_PATH = "M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6";
+  var STAR_PATH = "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z";
+  var TRASH_KEY = "brainduster.trash.v1";
+  var TAGS = [
+    { id: "anxiety", label: "Тревога" },
+    { id: "idea", label: "Идея" },
+    { id: "decision", label: "Решение" },
+    { id: "joy", label: "Радость" },
+    { id: "question", label: "Вопрос" }
+  ];
 
   var $ = function (sel) { return document.querySelector(sel); };
 
@@ -1732,6 +2204,10 @@
 
   var currentProfile = null;
   var shelves = [];
+  var shelvesNeedSave = false;
+  var trash = [];
+  var searchQuery = "";
+  var tagFilter = null;
   var composerShelfId = null;
   var editingShelfId = null;
   var editingNoteId = null;
@@ -1757,6 +2233,16 @@
     try { window.localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch (e) { /* keep in memory */ }
   }
 
+  function normalizeTag(tag) {
+    for (var i = 0; i < TAGS.length; i++) if (TAGS[i].id === tag) return tag;
+    return null;
+  }
+
+  function tagLabel(tagId) {
+    for (var i = 0; i < TAGS.length; i++) if (TAGS[i].id === tagId) return TAGS[i].label;
+    return "";
+  }
+
   function loadShelves() {
     try {
       var raw = window.localStorage.getItem(SHELVES_KEY);
@@ -1772,7 +2258,17 @@
             notes: Array.isArray(s.notes)
               ? s.notes
                   .filter(function (n) { return n && typeof n.id === "string" && typeof n.text === "string" && n.text.trim(); })
-                  .map(function (n) { return { id: n.id, text: n.text }; })
+                  .map(function (n) {
+                    var createdAt = typeof n.createdAt === "number" && isFinite(n.createdAt) && n.createdAt > 0 ? n.createdAt : 0;
+                    if (!createdAt) { createdAt = Date.now(); shelvesNeedSave = true; }
+                    return {
+                      id: n.id,
+                      text: n.text,
+                      pinned: n.pinned === true,
+                      tag: normalizeTag(n.tag),
+                      createdAt: createdAt
+                    };
+                  })
               : []
           };
         });
@@ -1781,6 +2277,52 @@
 
   function saveShelves() {
     try { window.localStorage.setItem(SHELVES_KEY, JSON.stringify({ shelves: shelves })); } catch (e) { /* keep in memory */ }
+  }
+
+  function loadTrash() {
+    try {
+      var raw = window.localStorage.getItem(TRASH_KEY);
+      if (!raw) return [];
+      var data = JSON.parse(raw);
+      if (!data || !Array.isArray(data.items)) return [];
+      return data.items
+        .filter(function (it) { return it && typeof it.id === "string" && typeof it.text === "string" && it.text.trim(); })
+        .map(function (it) {
+          return {
+            id: it.id,
+            text: it.text,
+            pinned: it.pinned === true,
+            tag: normalizeTag(it.tag),
+            createdAt: typeof it.createdAt === "number" && isFinite(it.createdAt) && it.createdAt > 0 ? it.createdAt : Date.now(),
+            deletedAt: typeof it.deletedAt === "number" && isFinite(it.deletedAt) ? it.deletedAt : Date.now(),
+            shelfId: typeof it.shelfId === "string" ? it.shelfId : "",
+            shelfName: typeof it.shelfName === "string" && it.shelfName.trim() ? it.shelfName.trim() : "Полка",
+            index: typeof it.index === "number" && isFinite(it.index) && it.index >= 0 ? Math.floor(it.index) : null
+          };
+        });
+    } catch (e) { return []; }
+  }
+
+  function saveTrash() {
+    try { window.localStorage.setItem(TRASH_KEY, JSON.stringify({ items: trash })); } catch (e) { /* keep in memory */ }
+  }
+
+  function formatNoteDate(ts) {
+    if (!ts) return "";
+    var d = new Date(ts);
+    if (isNaN(d.getTime())) return "";
+    var now = new Date();
+    function sameDay(a, b) {
+      return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+    }
+    var hm = pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+    if (sameDay(d, now)) return "сегодня, " + hm;
+    var yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    if (sameDay(d, yesterday)) return "вчера, " + hm;
+    var months = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+    var out = d.getDate() + " " + months[d.getMonth()];
+    if (d.getFullYear() !== now.getFullYear()) out += " " + d.getFullYear();
+    return out + ", " + hm;
   }
 
   function uid(prefix) {
@@ -1948,10 +2490,10 @@
     return node;
   }
 
-  function icon(path, cls) {
+  function icon(path, cls, filled) {
     var svg = document.createElementNS(SVG_NS, "svg");
     svg.setAttribute("viewBox", "0 0 24 24");
-    svg.setAttribute("fill", "none");
+    svg.setAttribute("fill", filled ? "currentColor" : "none");
     svg.setAttribute("stroke", "currentColor");
     svg.setAttribute("stroke-width", "2");
     svg.setAttribute("stroke-linecap", "round");
@@ -1964,15 +2506,149 @@
     return svg;
   }
 
+  function appendHighlighted(container, text, query) {
+    if (!query) {
+      container.appendChild(document.createTextNode(text));
+      return;
+    }
+    var lowerText = text.toLowerCase();
+    var q = query.toLowerCase();
+    var pos = 0;
+    while (q) {
+      var idx = lowerText.indexOf(q, pos);
+      if (idx === -1) break;
+      if (idx > pos) container.appendChild(document.createTextNode(text.slice(pos, idx)));
+      container.appendChild(el("mark", "note-hit", text.slice(idx, idx + q.length)));
+      pos = idx + q.length;
+    }
+    if (pos < text.length) container.appendChild(document.createTextNode(text.slice(pos)));
+  }
+
+  function buildTagPicker(initial, onChange) {
+    var wrap = el("div", "tag-picker");
+    wrap.appendChild(el("span", "tag-picker-label", "Метка"));
+    var current = initial || null;
+    var buttons = [];
+    TAGS.forEach(function (tag) {
+      var btn = el("button", "tag-chip");
+      btn.type = "button";
+      btn.dataset.tag = tag.id;
+      btn.textContent = tag.label;
+      btn.setAttribute("aria-pressed", current === tag.id ? "true" : "false");
+      btn.addEventListener("click", function () {
+        current = current === tag.id ? null : tag.id;
+        for (var i = 0; i < buttons.length; i++) {
+          buttons[i].setAttribute("aria-pressed", buttons[i].dataset.tag === current ? "true" : "false");
+        }
+        onChange(current);
+      });
+      buttons.push(btn);
+      wrap.appendChild(btn);
+    });
+    return wrap;
+  }
+
+  /* ---------- корзина и тосты ---------- */
+
+  var toast = $("#toast");
+  var toastText = $("#toastText");
+  var toastAction = $("#toastAction");
+  var toastTimer = 0;
+  var toastHandler = null;
+
+  function hideToast() {
+    window.clearTimeout(toastTimer);
+    toast.hidden = true;
+    toast.classList.remove("is-open");
+    toastHandler = null;
+  }
+
+  function showToast(message, actionLabel, handler) {
+    window.clearTimeout(toastTimer);
+    toastText.textContent = message;
+    if (actionLabel && handler) {
+      toastAction.hidden = false;
+      toastAction.textContent = actionLabel;
+      toastHandler = handler;
+    } else {
+      toastAction.hidden = true;
+      toastHandler = null;
+    }
+    toast.hidden = false;
+    toast.classList.remove("is-open");
+    void toast.offsetWidth;
+    toast.classList.add("is-open");
+    toastTimer = window.setTimeout(hideToast, 6500);
+  }
+
+  toastAction.addEventListener("click", function () {
+    var handler = toastHandler;
+    hideToast();
+    if (handler) handler();
+  });
+
+  function pushNoteToTrash(shelf, note, index) {
+    trash.unshift({
+      id: note.id,
+      text: note.text,
+      pinned: !!note.pinned,
+      tag: note.tag || null,
+      createdAt: note.createdAt || Date.now(),
+      deletedAt: Date.now(),
+      shelfId: shelf.id,
+      shelfName: shelf.name,
+      index: typeof index === "number" ? index : null
+    });
+    saveTrash();
+  }
+
+  function deleteNoteToTrash(shelf, note) {
+    var index = shelf.notes.indexOf(note);
+    if (index < 0) return false;
+    shelf.notes.splice(index, 1);
+    pushNoteToTrash(shelf, note, index);
+    saveShelves();
+    return true;
+  }
+
+  function restoreFromTrashById(id) {
+    var idx = -1;
+    for (var i = 0; i < trash.length; i++) if (trash[i].id === id) { idx = i; break; }
+    if (idx < 0) return false;
+    var item = trash[idx];
+    var shelf = item.shelfId ? findShelfById(item.shelfId) : null;
+    if (!shelf) {
+      shelf = { id: item.shelfId || uid("s_"), name: item.shelfName || "Полка", notes: [] };
+      shelves.push(shelf);
+    }
+    var note = {
+      id: item.id,
+      text: item.text,
+      pinned: !!item.pinned,
+      tag: item.tag || null,
+      createdAt: item.createdAt || Date.now()
+    };
+    var pos = item.index === null ? shelf.notes.length : Math.max(0, Math.min(item.index, shelf.notes.length));
+    shelf.notes.splice(pos, 0, note);
+    trash.splice(idx, 1);
+    saveTrash();
+    saveShelves();
+    updateTrashButton();
+    return true;
+  }
+
   function buildComposer(shelf) {
     var composer = el("form", "note-composer");
     composer.noValidate = true;
+    var draftTag = null;
 
     var ta = el("textarea");
     ta.rows = 3;
     ta.maxLength = 400;
     ta.placeholder = "Что вы думаете?";
     ta.setAttribute("aria-label", "Текст новой записки");
+
+    var tagPicker = buildTagPicker(null, function (tag) { draftTag = tag; });
 
     var actions = el("div", "composer-actions");
     var cancel = el("button", "btn-cancel", "Отмена");
@@ -1984,6 +2660,7 @@
     actions.appendChild(save);
 
     composer.appendChild(ta);
+    composer.appendChild(tagPicker);
     composer.appendChild(actions);
 
     ta.addEventListener("input", function () { save.disabled = !ta.value.trim(); });
@@ -2009,7 +2686,7 @@
       ev.preventDefault();
       var text = ta.value.replace(/[ \t]+\n/g, "\n").trim();
       if (!text) return;
-      shelf.notes.push({ id: uid("n_"), text: text });
+      shelf.notes.push({ id: uid("n_"), text: text, pinned: false, tag: draftTag || null, createdAt: Date.now() });
       composerShelfId = null;
       saveShelves();
       renderShelves();
@@ -2035,10 +2712,13 @@
     ta.value = note.text;
     ta.setAttribute("aria-label", "Текст записки");
 
+    var draftTag = note.tag || null;
+    var tagPicker = buildTagPicker(draftTag, function (tag) { draftTag = tag; });
+
     var actions = el("div", "composer-actions");
     var del = el("button", "btn-delete", "Удалить");
     del.type = "button";
-    del.title = "Удалить записку";
+    del.title = "Удалить записку (её можно будет вернуть из корзины)";
     var cancel = el("button", "btn-cancel", "Отмена");
     cancel.type = "button";
     var save = el("button", "btn-save", "Сохранить");
@@ -2050,6 +2730,7 @@
 
     editor.appendChild(fold);
     editor.appendChild(ta);
+    editor.appendChild(tagPicker);
     editor.appendChild(actions);
 
     del.addEventListener("click", function () {
@@ -2059,12 +2740,17 @@
         del.setAttribute("aria-label", "Нажмите ещё раз, чтобы удалить записку");
         return;
       }
-      var index = shelf.notes.indexOf(note);
-      if (index >= 0) shelf.notes.splice(index, 1);
+      var trashedId = note.id;
+      deleteNoteToTrash(shelf, note);
       editingNoteId = null;
-      saveShelves();
       renderShelves();
       focusAddButton(shelf.id);
+      showToast("Записка удалена", "Отменить", function () {
+        if (restoreFromTrashById(trashedId)) {
+          syncBoardContent();
+          updateTrashButton();
+        }
+      });
     });
 
     var finish = function (keep) {
@@ -2072,6 +2758,7 @@
         var text = ta.value.replace(/[ \t]+\n/g, "\n").trim();
         if (!text) return;
         note.text = text;
+        note.tag = draftTag || null;
         saveShelves();
       }
       editingNoteId = null;
@@ -2098,7 +2785,10 @@
     return editor;
   }
 
-  function buildShelf(shelf) {
+  function buildShelf(shelf, viewNotes, opts) {
+    viewNotes = viewNotes || shelf.notes;
+    opts = opts || { filtering: false, query: "" };
+    var filtering = !!opts.filtering;
     var art = el("article", "shelf");
     art.dataset.id = shelf.id;
 
@@ -2150,8 +2840,8 @@
 
     var tools = el("span", "shelf-tools");
 
-    var count = el("span", "count", String(shelf.notes.length));
-    count.setAttribute("aria-label", "Записок: " + shelf.notes.length);
+    var count = el("span", "count", String(viewNotes.length));
+    count.setAttribute("aria-label", "Записок: " + viewNotes.length);
     tools.appendChild(count);
 
     var delBtn = el("button", "shelf-delete");
@@ -2190,10 +2880,10 @@
 
     var stage = el("div", "shelf-stage");
     var notes = el("div", "notes");
-    if (!shelf.notes.length && composerShelfId !== shelf.id) {
+    if (!viewNotes.length && !(composerShelfId === shelf.id && !filtering)) {
       notes.appendChild(el("p", "notes-empty", "Пока пусто. Добавьте записку — мысль, которую хочется сохранить."));
     }
-    shelf.notes.forEach(function (note) {
+    viewNotes.forEach(function (note) {
       var seed = 0;
       for (var k = 0; k < note.id.length; k++) seed = (seed * 31 + note.id.charCodeAt(k)) >>> 0;
       var palette = NOTE_PALETTE[seed % NOTE_PALETTE.length];
@@ -2203,6 +2893,9 @@
         notes.appendChild(buildNoteEditor(shelf, note, palette, tilt));
         return;
       }
+
+      var item = el("div", "note-item");
+      item.dataset.noteId = note.id;
 
       var n = el("button", "note");
       n.type = "button";
@@ -2214,11 +2907,18 @@
       var fold = el("span", "note-fold");
       fold.setAttribute("aria-hidden", "true");
       n.appendChild(fold);
-      var hint = el("span", "note-hint");
-      hint.setAttribute("aria-hidden", "true");
-      hint.appendChild(icon(PENCIL_PATH));
-      n.appendChild(hint);
-      n.appendChild(document.createTextNode(note.text));
+      var textWrap = el("span", "note-text");
+      appendHighlighted(textWrap, note.text, opts.query || "");
+      n.appendChild(textWrap);
+      var foot = el("span", "note-foot");
+      if (note.tag) {
+        var tagEl = el("span", "note-tag", tagLabel(note.tag));
+        tagEl.dataset.tag = note.tag;
+        foot.appendChild(tagEl);
+      }
+      var dateText = formatNoteDate(note.createdAt);
+      if (dateText) foot.appendChild(el("span", "note-date", dateText));
+      n.appendChild(foot);
       n.addEventListener("click", function () {
         editingNoteId = note.id;
         editingShelfId = null;
@@ -2226,26 +2926,44 @@
         renderShelves();
         focusNoteEditor();
       });
-      notes.appendChild(n);
+      item.appendChild(n);
+
+      var pinBtn = el("button", "note-pin" + (note.pinned ? " is-pinned" : ""));
+      pinBtn.type = "button";
+      pinBtn.setAttribute("aria-pressed", note.pinned ? "true" : "false");
+      pinBtn.title = note.pinned ? "Открепить" : "Закрепить важное";
+      pinBtn.setAttribute("aria-label", note.pinned ? "Открепить записку" : "Закрепить записку важной");
+      pinBtn.appendChild(icon(STAR_PATH, null, !!note.pinned));
+      pinBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        note.pinned = !note.pinned;
+        saveShelves();
+        renderShelves();
+        focusPinButton(note.id);
+      });
+      item.appendChild(pinBtn);
+      notes.appendChild(item);
     });
     stage.appendChild(notes);
 
-    if (composerShelfId === shelf.id) {
-      stage.appendChild(buildComposer(shelf));
-    } else {
-      var addBtn = el("button", "add-note");
-      addBtn.type = "button";
-      addBtn.setAttribute("aria-label", "Добавить записку на полку «" + shelf.name + "»");
-      addBtn.appendChild(icon(PLUS_PATH));
-      addBtn.appendChild(document.createTextNode("Записка"));
-      addBtn.addEventListener("click", function () {
-        composerShelfId = shelf.id;
-        editingShelfId = null;
-        editingNoteId = null;
-        renderShelves();
-        focusComposer();
-      });
-      stage.appendChild(addBtn);
+    if (!filtering) {
+      if (composerShelfId === shelf.id) {
+        stage.appendChild(buildComposer(shelf));
+      } else {
+        var addBtn = el("button", "add-note");
+        addBtn.type = "button";
+        addBtn.setAttribute("aria-label", "Добавить записку на полку «" + shelf.name + "»");
+        addBtn.appendChild(icon(PLUS_PATH));
+        addBtn.appendChild(document.createTextNode("Записка"));
+        addBtn.addEventListener("click", function () {
+          composerShelfId = shelf.id;
+          editingShelfId = null;
+          editingNoteId = null;
+          renderShelves();
+          focusComposer();
+        });
+        stage.appendChild(addBtn);
+      }
     }
     art.appendChild(stage);
 
@@ -2271,10 +2989,135 @@
     return add;
   }
 
+  /* ---------- поиск, фильтр по меткам, корзина в шапке ---------- */
+
+  var searchBox = $("#searchBox");
+  var searchInput = $("#searchInput");
+  var searchClear = $("#searchClear");
+  var tagFilters = $("#tagFilters");
+  var filtersInfo = $("#filtersInfo");
+  var trashBtn = $("#trashBtn");
+  var trashCount = $("#trashCount");
+
+  function resetFilters() {
+    searchQuery = "";
+    searchInput.value = "";
+    searchClear.hidden = true;
+    tagFilter = null;
+    syncFilterChips();
+    renderShelves();
+  }
+
+  function syncFilterChips() {
+    var chips = tagFilters.querySelectorAll(".filter-chip");
+    for (var i = 0; i < chips.length; i++) {
+      var active = (chips[i].dataset.tag || null) === tagFilter;
+      chips[i].classList.toggle("is-active", active);
+      chips[i].setAttribute("aria-pressed", active ? "true" : "false");
+    }
+  }
+
+  function updateTrashButton() {
+    trashCount.textContent = String(trash.length);
+    trashBtn.hidden = trash.length === 0;
+    trashBtn.setAttribute("aria-label", "Корзина, удалённых записок: " + trash.length);
+  }
+
+  function updateBoardTools() {
+    var hasShelves = shelves.length > 0;
+    searchBox.hidden = !hasShelves;
+    tagFilters.hidden = !hasShelves;
+    if (!hasShelves) {
+      if (searchQuery) { searchQuery = ""; searchInput.value = ""; searchClear.hidden = true; }
+      if (tagFilter) { tagFilter = null; syncFilterChips(); }
+      filtersInfo.hidden = true;
+      filtersInfo.textContent = "";
+    }
+    updateTrashButton();
+  }
+
+  searchInput.addEventListener("input", function () {
+    var nextQuery = searchInput.value.replace(/\s+/g, " ").trim();
+    searchClear.hidden = !searchInput.value;
+    if (nextQuery === searchQuery) return;
+    searchQuery = nextQuery;
+    closeEditStates();
+    renderShelves();
+  });
+
+  searchInput.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape") {
+      ev.preventDefault();
+      if (searchInput.value) resetFilters();
+      else searchInput.blur();
+    }
+  });
+
+  searchClear.addEventListener("click", function () {
+    searchQuery = "";
+    searchInput.value = "";
+    searchClear.hidden = true;
+    renderShelves();
+    searchInput.focus();
+  });
+
+  tagFilters.addEventListener("click", function (ev) {
+    var chip = ev.target.closest ? ev.target.closest(".filter-chip") : null;
+    if (!chip) return;
+    var tag = chip.dataset.tag || null;
+    tagFilter = (tag && tagFilter === tag) ? null : tag;
+    closeEditStates();
+    syncFilterChips();
+    renderShelves();
+  });
+
   function renderShelves() {
+    var query = searchQuery;
+    var q = query.toLowerCase();
+    var filtering = !!query || !!tagFilter;
     shelvesEl.innerHTML = "";
-    shelves.forEach(function (shelf) { shelvesEl.appendChild(buildShelf(shelf)); });
-    shelvesEl.appendChild(buildAddShelf());
+    var shownShelves = 0;
+    var shownNotes = 0;
+
+    shelves.forEach(function (shelf) {
+      var ordered = orderedNotes(shelf);
+      var nameMatch = !!q && shelf.name.toLowerCase().indexOf(q) !== -1;
+      var viewNotes = [];
+      ordered.forEach(function (note) {
+        var okTag = !tagFilter || note.tag === tagFilter;
+        var okQuery = !query || nameMatch || note.text.toLowerCase().indexOf(q) !== -1;
+        if (okTag && okQuery) viewNotes.push(note);
+      });
+      if (filtering) {
+        if (!viewNotes.length && !(nameMatch && !tagFilter)) return;
+      }
+      shownShelves++;
+      shownNotes += viewNotes.length;
+      shelvesEl.appendChild(buildShelf(shelf, viewNotes, { filtering: filtering, query: query }));
+    });
+
+    if (filtering) {
+      if (!shownShelves) {
+        var empty = el("div", "search-empty");
+        empty.appendChild(el("p", "search-empty-title", "Ничего не найдено"));
+        empty.appendChild(el("p", "search-empty-text", "Попробуйте изменить запрос или выбрать другую метку."));
+        var reset = el("button", "filters-reset", "Сбросить фильтры");
+        reset.type = "button";
+        reset.addEventListener("click", resetFilters);
+        empty.appendChild(reset);
+        shelvesEl.appendChild(empty);
+      }
+      var info = "Найдено записок: " + shownNotes;
+      if (query) info += " по запросу «" + query + "»";
+      if (tagFilter) info += " · метка «" + tagLabel(tagFilter) + "»";
+      filtersInfo.textContent = info;
+      filtersInfo.hidden = false;
+    } else {
+      filtersInfo.hidden = true;
+      filtersInfo.textContent = "";
+      shelvesEl.appendChild(buildAddShelf());
+    }
+    updateBoardTools();
   }
 
   function shelfNode(id) {
@@ -2322,9 +3165,17 @@
   }
 
   function focusNoteButton(noteId) {
-    var buttons = shelvesEl.querySelectorAll(".note");
+    var buttons = shelvesEl.querySelectorAll("button.note");
     for (var i = 0; i < buttons.length; i++) {
       if (buttons[i].dataset.noteId === noteId) { buttons[i].focus(); return; }
+    }
+  }
+
+  function focusPinButton(noteId) {
+    var pins = shelvesEl.querySelectorAll(".note-pin");
+    for (var i = 0; i < pins.length; i++) {
+      var host = pins[i].closest(".note-item");
+      if (host && host.dataset.noteId === noteId) { pins[i].focus(); return; }
     }
   }
 
@@ -2344,6 +3195,18 @@
     return null;
   }
 
+  function orderedNotes(shelf) {
+    return shelf.notes.slice().sort(function (a, b) {
+      return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
+    });
+  }
+
+  function closeEditStates() {
+    composerShelfId = null;
+    editingShelfId = null;
+    editingNoteId = null;
+  }
+
   function resetShelfConfirm(btn, shelf) {
     btn.classList.remove("is-confirm");
     btn.replaceChildren(icon(TRASH_PATH));
@@ -2353,11 +3216,15 @@
 
   function deleteShelf(id) {
     window.clearTimeout(shelfConfirmTimer);
-    var next = [];
-    for (var i = 0; i < shelves.length; i++) if (shelves[i].id !== id) next.push(shelves[i]);
-    shelves = next;
+    var shelf = findShelfById(id);
+    if (!shelf) return;
+    var index = shelves.indexOf(shelf);
+    var removedNotes = shelf.notes.slice();
+    for (var t = removedNotes.length - 1; t >= 0; t--) pushNoteToTrash(shelf, removedNotes[t], t);
+    shelves.splice(index, 1);
     if (editingShelfId === id) editingShelfId = null;
     if (composerShelfId === id) composerShelfId = null;
+    if (editingNoteId) editingNoteId = null;
     saveShelves();
 
     if (!shelves.length) {
@@ -2368,10 +3235,32 @@
       intro.classList.remove("is-leaving");
       firstThought.value = "";
       clearError(firstThought, firstError);
+      updateBoardTools();
       try { firstThought.focus({ preventScroll: true }); } catch (e) { firstThought.focus(); }
     } else {
       renderShelves();
     }
+
+    var removedIds = removedNotes.map(function (n) { return n.id; });
+    var restoreIndex = index;
+    showToast(
+      removedNotes.length
+        ? "Полка «" + shelf.name + "» и записки на ней удалены"
+        : "Полка «" + shelf.name + "» удалена",
+      "Отменить",
+      function () {
+        if (!findShelfById(shelf.id)) {
+          shelves.splice(Math.min(restoreIndex, shelves.length), 0, shelf);
+        }
+        if (removedIds.length) {
+          trash = trash.filter(function (it) { return removedIds.indexOf(it.id) < 0; });
+          saveTrash();
+          updateTrashButton();
+        }
+        saveShelves();
+        syncBoardContent();
+      }
+    );
   }
 
   /* ---------- drag & drop ---------- */
@@ -2450,7 +3339,7 @@
     var kids = notesWrap.children;
     for (var i = 0; i < kids.length; i++) {
       var child = kids[i];
-      if (child.classList.contains("note") && !child.classList.contains("is-drag-source")) siblings.push(child);
+      if (child.classList.contains("note-item") && !child.querySelector(".is-drag-source")) siblings.push(child);
     }
     var index = siblings.length;
     for (var j = 0; j < siblings.length; j++) {
@@ -2626,12 +3515,13 @@
 
     var nr = newEl.getBoundingClientRect();
     var endTransform = "translate(" + (nr.left - d.rect.left).toFixed(1) + "px," + (nr.top - d.rect.top).toFixed(1) + "px) rotate(0deg) scale(1)";
-    newEl.style.visibility = "hidden";
+    var newWrap = newEl.closest(".note-item") || newEl;
+    newWrap.style.visibility = "hidden";
     var revealed = false;
     var reveal = function () {
       if (revealed) return;
       revealed = true;
-      newEl.style.visibility = "";
+      newWrap.style.visibility = "";
       if (ghost.isConnected) ghost.remove();
       newEl.animate(
         [
@@ -2651,6 +3541,7 @@
 
   function onNotePointerDown(ev) {
     if (ev.pointerType === "mouse" && ev.button !== 0) return;
+    if (searchQuery || tagFilter) return;
     if (editingNoteId || composerShelfId || editingShelfId) return;
     var target = ev.target;
     var noteEl = target && target.closest ? target.closest("button.note") : null;
@@ -2714,7 +3605,7 @@
     shelves = [{
       id: uid("s_"),
       name: "Первая полка",
-      notes: [{ id: uid("n_"), text: text }]
+      notes: [{ id: uid("n_"), text: text, pinned: false, tag: null, createdAt: Date.now() }]
     }];
     composerShelfId = null;
     editingShelfId = null;
@@ -2797,6 +3688,7 @@
       intro.hidden = false;
       intro.classList.remove("is-leaving");
       shelvesView.hidden = true;
+      updateBoardTools();
       try { boardTitle.focus({ preventScroll: true }); } catch (e) { boardTitle.focus(); }
     }
   }
@@ -3240,7 +4132,13 @@
     return shelves.map(function (shelf) {
       return {
         name: shelf.name,
-        notes: shelf.notes.map(function (note) { return { text: note.text }; })
+        notes: shelf.notes.map(function (note) {
+          var out = { text: note.text };
+          if (note.pinned) out.pinned = true;
+          if (note.tag) out.tag = note.tag;
+          if (note.createdAt) out.createdAt = note.createdAt;
+          return out;
+        })
       };
     });
   }
@@ -3323,7 +4221,15 @@
             var text = n && typeof n === "object" && typeof n.text === "string"
               ? n.text.replace(/[ \t]+\n/g, "\n").trim().slice(0, 400)
               : "";
-            if (text) shelfNotes.push({ id: uid("n_"), text: text });
+            if (text) {
+              shelfNotes.push({
+                id: uid("n_"),
+                text: text,
+                pinned: n.pinned === true,
+                tag: normalizeTag(n.tag),
+                createdAt: typeof n.createdAt === "number" && isFinite(n.createdAt) && n.createdAt > 0 ? n.createdAt : Date.now()
+              });
+            }
           }
         }
         parsedShelves.push({ id: uid("s_"), name: sName, notes: shelfNotes });
@@ -3373,6 +4279,7 @@
       intro.classList.remove("is-leaving");
       firstThought.value = "";
       clearError(firstThought, firstError);
+      updateBoardTools();
     }
   }
 
@@ -3390,6 +4297,11 @@
     }
     if (imp.shelves) {
       shelves = imp.shelves;
+      searchQuery = "";
+      searchInput.value = "";
+      searchClear.hidden = true;
+      tagFilter = null;
+      syncFilterChips();
       saveShelves();
       syncBoardContent();
     }
@@ -3445,6 +4357,139 @@
     try { importPick.focus({ preventScroll: true }); } catch (e) { importPick.focus(); }
   });
 
+  /* ---------- окно корзины ---------- */
+
+  var trashModal = $("#trashModal");
+  var trashList = $("#trashList");
+  var trashEmpty = $("#trashEmpty");
+  var trashFooter = $("#trashFooter");
+  var trashClearBtn = $("#trashClear");
+  var trashModalClose = $("#trashModalClose");
+  var trashOpen = false;
+
+  function openTrashModal() {
+    if (trashOpen) return;
+    trashOpen = true;
+    renderTrash();
+    trashModal.hidden = false;
+    document.body.classList.add("modal-open");
+    trashModal.classList.remove("is-open");
+    void trashModal.offsetWidth;
+    trashModal.classList.add("is-open");
+    try { trashModalClose.focus({ preventScroll: true }); } catch (e) { trashModalClose.focus(); }
+  }
+
+  function closeTrashModal(refocus) {
+    if (!trashOpen) return;
+    trashOpen = false;
+    trashModal.hidden = true;
+    trashModal.classList.remove("is-open");
+    document.body.classList.remove("modal-open");
+    if (refocus) {
+      try { trashBtn.focus({ preventScroll: true }); } catch (e) { trashBtn.focus(); }
+    }
+  }
+
+  function renderTrash() {
+    trashList.innerHTML = "";
+    var has = trash.length > 0;
+    trashList.hidden = !has;
+    trashEmpty.hidden = has;
+    trashFooter.hidden = !has;
+    trashClearBtn.classList.remove("is-confirm");
+    trashClearBtn.textContent = "Очистить корзину";
+    trashClearBtn.setAttribute("aria-label", "Очистить корзину");
+    if (!has) return;
+
+    trash.forEach(function (item) {
+      var row = el("div", "trash-item");
+      row.dataset.trashId = item.id;
+      row.appendChild(el("p", "trash-text", item.text));
+
+      var metaParts = [];
+      if (item.shelfName) metaParts.push("Полка «" + item.shelfName + "»");
+      if (item.tag) metaParts.push("Метка «" + tagLabel(item.tag) + "»");
+      metaParts.push("удалено " + formatNoteDate(item.deletedAt));
+      row.appendChild(el("p", "trash-meta", metaParts.join(" · ")));
+
+      var actions = el("div", "trash-item-actions");
+
+      var restoreBtn = el("button", "btn-small btn-restore", "Вернуть");
+      restoreBtn.type = "button";
+      restoreBtn.setAttribute("aria-label", "Вернуть записку на полку «" + item.shelfName + "»");
+      restoreBtn.addEventListener("click", function () {
+        var shelfName = item.shelfName;
+        if (restoreFromTrashById(item.id)) {
+          syncBoardContent();
+          renderTrash();
+          showToast("Записка возвращена на полку «" + shelfName + "»", null, null);
+        }
+      });
+
+      var forgetBtn = el("button", "btn-small btn-forget", "Удалить навсегда");
+      forgetBtn.type = "button";
+      forgetBtn.addEventListener("click", function () {
+        if (!forgetBtn.classList.contains("is-confirm")) {
+          forgetBtn.classList.add("is-confirm");
+          forgetBtn.textContent = "Точно удалить?";
+          forgetBtn.setAttribute("aria-label", "Нажмите ещё раз, чтобы удалить записку навсегда");
+          return;
+        }
+        trash = trash.filter(function (it) { return it.id !== item.id; });
+        saveTrash();
+        updateTrashButton();
+        renderTrash();
+      });
+
+      actions.appendChild(restoreBtn);
+      actions.appendChild(forgetBtn);
+      row.appendChild(actions);
+      trashList.appendChild(row);
+    });
+  }
+
+  trashBtn.addEventListener("click", openTrashModal);
+  trashModalClose.addEventListener("click", function () { closeTrashModal(true); });
+
+  trashModal.addEventListener("click", function (ev) {
+    if (ev.target === trashModal || (ev.target && ev.target.getAttribute && ev.target.getAttribute("data-close") === "true")) {
+      closeTrashModal(true);
+    }
+  });
+
+  trashClearBtn.addEventListener("click", function () {
+    if (!trashClearBtn.classList.contains("is-confirm")) {
+      trashClearBtn.classList.add("is-confirm");
+      trashClearBtn.textContent = "Очистить всё?";
+      trashClearBtn.setAttribute("aria-label", "Нажмите ещё раз, чтобы очистить корзину навсегда");
+      return;
+    }
+    trash = [];
+    saveTrash();
+    updateTrashButton();
+    renderTrash();
+    try { trashModalClose.focus({ preventScroll: true }); } catch (e) { trashModalClose.focus(); }
+  });
+
+  trashModal.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape") {
+      ev.preventDefault();
+      closeTrashModal(true);
+      return;
+    }
+    if (ev.key !== "Tab") return;
+    var nodes = trashModal.querySelectorAll("button");
+    var list = [];
+    for (var i = 0; i < nodes.length; i++) {
+      if (!nodes[i].hidden && !nodes[i].disabled && nodes[i].offsetParent !== null) list.push(nodes[i]);
+    }
+    if (!list.length) return;
+    var first = list[0];
+    var last = list[list.length - 1];
+    if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+    else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+  });
+
   /* ---------- выход из профиля ---------- */
 
   function logoutProfile() {
@@ -3452,6 +4497,13 @@
     if (!currentProfile) return;
     try { window.localStorage.removeItem(PROFILE_KEY); } catch (e) { /* ignore */ }
     currentProfile = null;
+    searchQuery = "";
+    searchInput.value = "";
+    searchClear.hidden = true;
+    tagFilter = null;
+    syncFilterChips();
+    closeEditStates();
+    hideToast();
     board.hidden = true;
     board.classList.remove("reveal");
     onboarding.hidden = false;
@@ -3486,6 +4538,9 @@
   });
 
   shelves = loadShelves();
+  trash = loadTrash();
+  if (shelvesNeedSave) saveShelves();
+  updateTrashButton();
 
   var existing = loadProfile();
   if (existing) {
